@@ -1,0 +1,41 @@
+version: "3"
+services:
+  activepieces:
+    image: activepieces/activepieces:latest
+    restart: always
+    ports:
+      - "8080:80"
+    environment:
+      - AP_ENCRYPTION_KEY=${AP_ENCRYPTION_KEY}
+      - AP_JWT_SECRET=${AP_JWT_SECRET}
+      - AP_FRONTEND_URL=${AP_FRONTEND_URL}
+      - AP_POSTGRES_DATABASE=activepieces
+      - AP_POSTGRES_HOST=${POSTGRES_HOST}
+      - AP_POSTGRES_PORT=5432
+      - AP_POSTGRES_USERNAME=activepieces
+      - AP_POSTGRES_PASSWORD=${AP_POSTGRES_PASSWORD}
+      - AP_REDIS_HOST=${REDIS_HOST}
+      - AP_REDIS_PORT=6379
+    depends_on:
+      - postgres
+      - redis
+
+  postgres:
+    image: postgres:14
+    restart: always
+    environment:
+      - POSTGRES_DB=activepieces
+      - POSTGRES_USER=activepieces
+      - POSTGRES_PASSWORD=${AP_POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    restart: always
+    volumes:
+      - redis_data:/data
+
+volumes:
+  postgres_data:
+  redis_data:
